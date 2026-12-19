@@ -1,0 +1,23 @@
+.graf{width:100%;height:auto;display:block;font-family:Inter,system-ui,sans-serif;font-variant-numeric:lining-nums tabular-nums;overflow:visible}
+.graf text{font-size:14px;fill:var(--ink)}
+.graf .gsub{font-size:10.5px}
+.graf .gm{fill:var(--ink)}
+.graf .gx{fill:none;stroke:var(--ink);stroke-width:1.5}
+.graf .gax{font-weight:700}
+.graf .gk{fill:var(--mut);font-size:13px}
+.graf .gc{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.graf .gc.s1,.graf .gw.s1{stroke:var(--pen)}
+.graf .gc.s2,.graf .gw.s2{stroke:var(--ink)}
+.graf .gc.s3,.graf .gw.s3{stroke:var(--mut);stroke-dasharray:6 5;stroke-width:2}
+.graf .gc.s4,.graf .gw.s4{stroke:var(--okb)}
+.graf .gl{font-weight:700}
+.graf .gl.s1{fill:var(--pen)}.graf .gl.s3{fill:var(--mut)}.graf .gl.s4{fill:var(--okb)}
+.graf .gg{fill:none;stroke:var(--mut);stroke-width:1.2;stroke-dasharray:3 4}
+.graf .gp{fill:var(--ink)}
+.graf .gpl{font-weight:700}
+.graf .gw{fill:none;stroke-width:1.8}
+.graf .gar.s1{fill:var(--hl)}.graf .gar.s2{fill:var(--ok)}.graf .gar.s3{fill:var(--line)}
+.graf .gal{font-size:13px;font-weight:600}
+.graf .gb{fill:var(--card);stroke:var(--ink);stroke-width:1.5}
+.graf .gbl{font-weight:700}
+.graf .gt{font-size:13px}

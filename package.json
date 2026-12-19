@@ -1,0 +1,9 @@
+{
+  "name": "statnice",
+  "private": true,
+  "type": "module",
+  "description": "Aplikace na učení ke státnicím z ekonomie",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=24" },
+  "dependencies": { "@anthropic-ai/sdk": "^1.23.0" }
+}
