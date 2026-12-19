@@ -103,7 +103,10 @@ function body(req, max) {
     req.on('error', ko);
   });
 }
-const ip = req => (String(req.headers['x-forwarded-for'] || '').split(',')[0].trim()) || req.socket.remoteAddress || '?';
+// Za proxy (Traefik v Coolify) nastav TRUST_PROXY=1. Bere se poslední adresa v X-Forwarded-For:
+// tu připsala naše proxy, kdežto první si klient může podvrhnout a obejít tak limit.
+const TRUST_PROXY = process.env.TRUST_PROXY === '1';
+const ip = req => (TRUST_PROXY && String(req.headers['x-forwarded-for'] || '').split(',').pop().trim()) || req.socket.remoteAddress || '?';
 
 async function api(req, res, path) {
   if (path === '/api/stav') return json(res, 200, { oprava: OPRAVA_ZAPNUTA, kod: !!KOD });
