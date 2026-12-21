@@ -145,6 +145,10 @@ button:disabled{opacity:.55;cursor:default}
 .dh p.intro{max-width:62ch;font-size:18px;opacity:.95}
 .set{max-width:720px}
 .set h2{margin-bottom:6px}
+.uform{display:grid;gap:4px;max-width:380px;margin-top:6px}
+.uform label{font-size:14px;font-weight:600;margin-top:8px}
+.uform input{width:100%}
+.uform .mut{margin:8px 0 0}
 
 /* seznam otázek */
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -448,7 +452,7 @@ try { const r = JSON.parse(localStorage.getItem(KEY) || 'null'); if (r) S = mig(
 const local = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 local();
 const st = id => S.st[id] | 0;
-function save() { S.t = Date.now(); local(); pushSoon(); }
+function save() { S.t = Date.now(); local(); pushSoon(); syncSoon(); }
 if (navigator.storage && navigator.storage.persist && (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true)) navigator.storage.persist().catch(() => {});
 
 // --- synchronizace přes účet (db), jen na claude.ai ---
@@ -495,6 +499,159 @@ const calm = () => { const v = route().v; return v === 'karticky' || v === 'zkou
     }, () => { clearTimeout(wait); syncEl.textContent = 'Účet není dostupný, postup se ukládá v tomto prohlížeči.'; });
   } catch (e) {}
 })();
+
+// --- účet na serveru aplikace: stejný postup na telefonu i na počítači ---
+// Zařízení si pamatuje poslední postup, který dostalo od serveru (base), a posílá jen změny proti němu.
+// Server je přidá k uloženému postupu, takže si dvě zařízení navzájem nepřepíšou práci.
+const API_ = '__API__', API = /^https?:\/\//.test(API_) ? API_ : '';
+const ACC_KEY = 'statnice-ucet';
+const MAPS = ['st', 'done', 'k', 'zn', 'rd', 'ck', 'us', 'tq', 'ts'], SCAL = ['exam', 'start', 'sf', 'intro', 'hint', 'sw'];
+let ACC = null;
+try { ACC = JSON.parse(localStorage.getItem(ACC_KEY) || 'null'); } catch (e) {}
+if (!ACC || typeof ACC.token !== 'string' || IN_CLAUDE) ACC = null;
+const accSave = () => { try { if (ACC) localStorage.setItem(ACC_KEY, JSON.stringify(ACC)); else localStorage.removeItem(ACC_KEY); } catch (e) {} };
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const clone = o => JSON.parse(JSON.stringify(o));
+const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+function changes(a, b, onlyMaps) {
+  const z = [];
+  for (const m of MAPS) {
+    const x = a[m] || {}, y = b[m] || {};
+    for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) if (!same(x[k], y[k])) z.push([m, k, own(y, k) ? y[k] : null]);
+  }
+  if (!onlyMaps) for (const k of SCAL) if (b[k] !== undefined && !same(a[k], b[k])) z.push(['', k, b[k]]);
+  return z;
+}
+function applyCh(s, z) {
+  const o = clone(s);
+  for (const [m, k, v] of z) { if (m) { o[m] = o[m] || {}; if (v === null) delete o[m][k]; else o[m][k] = v; } else if (v !== null) o[k] = v; }
+  return o;
+}
+const syncable = s => Object.fromEntries([...MAPS, ...SCAL].map(k => [k, s[k]]));
+async function callApi(path, body, keep) {
+  const h = { 'content-type': 'application/json' };
+  if (ACC && ACC.token) h.authorization = 'Bearer ' + ACC.token;
+  const b = JSON.stringify(body);
+  let r;
+  try { r = await fetch(API + path, { method: 'POST', headers: h, body: b, cache: 'no-store', keepalive: !!keep && b.length < 60000 }); }
+  catch (e) { throw { stav: 0, kod: 'offline' }; }
+  let j = null;
+  try { j = await r.json(); } catch (e) {}
+  if (!r.ok || !j) throw { stav: r.status, kod: (j && j.chyba) || 'chyba' };
+  return j;
+}
+let syncing = false, syncMore = false, syncT = 0, SST = '', UMSG = '', UMODE = 'novy', armedU = 0;
+function syncSoon(ms) { if (!ACC) return; clearTimeout(syncT); syncT = setTimeout(sync, ms ?? 1500); }
+async function sync(flush) {
+  if (!ACC) return;
+  if (syncing) { syncMore = true; return; }
+  clearTimeout(syncT);
+  syncing = true;
+  if (SST !== 'ok') { SST = 'busy'; syncStatus(); }
+  const sent = clone(S);
+  // Na novém zařízení se k účtu přidá jen to, co tu už je hotové; datum státnic a začátku bere z účtu.
+  const z = ACC.base ? changes(ACC.base, sent) : [...changes({}, sent, true), ...['intro', 'hint', 'sw'].filter(k => sent[k]).map(k => ['', k, true])];
+  try {
+    const r = await callApi('api/postup', { rev: ACC.base ? ACC.rev : -1, zmeny: z }, flush);
+    if (!ACC) { syncing = false; return; }
+    const stav = r.stejne ? ACC.base : r.stav;
+    const during = changes(sent, S), before = JSON.stringify(S);
+    // v: 3 říká, že jde o současný formát (starší verze by se převáděla a ztratila odškrtnuté úkoly)
+    const ns = mig(Object.assign(applyCh(stav, during), { v: 3, t: S.t, kod: S.kod }));
+    S = ns; ACC.base = stav; ACC.rev = r.rev; ACC.at = Date.now(); accSave(); local();
+    SST = 'ok';
+    if (during.length) syncMore = true;
+    if (JSON.stringify(S) !== before) { PC = null; refresh(); }
+  } catch (e) {
+    if (e.stav === 401) { ACC = null; accSave(); SST = 'out'; if (route().v === 'nastaveni') render(); }
+    else { SST = e.stav === 0 ? 'offline' : 'err'; syncing = false; syncStatus(); syncT = setTimeout(sync, 30000); return; }
+  }
+  syncing = false; syncStatus();
+  if (syncMore) { syncMore = false; syncSoon(400); }
+}
+// Po změně z jiného zařízení překreslí jen přehledy, ne rozdělaný test, kartičky ani psaní.
+function refresh() {
+  const v = route().v, f = document.activeElement;
+  if (['dnes', 'otazky', 'plan'].includes(v) && !(f && f.matches('input,textarea,select'))) render();
+}
+const hhmm = t => { const d = new Date(t); return (iso(d) === today() ? 'dnes' : fmt(iso(d))) + ' v\u00a0' + d.getHours() + ':' + pad(d.getMinutes()); };
+function ustat() {
+  if (SST === 'busy') return 'Ukládám na účet…';
+  if (SST === 'offline') return 'Teď jsi offline. Postup se uloží na účet, až se připojíš.';
+  if (SST === 'err') return 'Server teď neodpovídá. Zkusím to znovu, postup zůstává i v tomhle zařízení.';
+  return ACC && ACC.at ? 'Naposledy uloženo ' + hhmm(ACC.at) + '.' : '';
+}
+function syncText() {
+  if (!ACC) return SST === 'out' ? 'Přihlášení na tomhle zařízení skončilo. Přihlas se znovu v Nastavení, postup tu zůstal.' : 'Postup se ukládá jen v tomhle zařízení. Účet, se kterým ho uvidíš i jinde, si založíš v Nastavení.';
+  if (SST === 'offline') return 'Teď jsi offline. Postup se uloží na účet, až se připojíš.';
+  return 'Postup se ukládá na účet ' + ACC.jmeno + ', uvidíš ho na každém zařízení, kde se přihlásíš.';
+}
+function syncStatus() {
+  if (!IN_CLAUDE) syncEl.textContent = nb(syncText());
+  const u = document.getElementById('ustat'); if (u) u.textContent = nb(ustat());
+}
+const ACC_ERR = { jmeno: 'Přezdívka musí mít 3 až 30 znaků: písmena, číslice, mezeru, tečku, pomlčku nebo podtržítko.', kratke: 'Heslo musí mít aspoň 8 znaků.', dlouhe: 'Heslo je moc dlouhé.', zabrane: 'Tahle přezdívka už je zabraná. Zkus jinou, nebo se přihlas, jestli je tvoje.', spatne: 'Přezdívka nebo heslo nesedí.', limit: 'Moc pokusů za sebou. Zkus to znovu za čtvrt hodiny.', offline: 'Nepodařilo se spojit se serverem. Zkontroluj připojení k internetu.' };
+const accErr = e => ACC_ERR[e && e.kod] || 'Server teď neodpovídá. Zkus to za chvíli.';
+async function accSubmit(form) {
+  const nw = form.dataset.mode === 'novy', jm = form.querySelector('#ujm').value.trim(), he = form.querySelector('#uhe').value;
+  const msg = form.querySelector('#umsg'), btn = form.querySelector('button[type=submit]');
+  if (jm.length < 3) { msg.textContent = nb(ACC_ERR.jmeno); return; }
+  if (nw && he.length < 8) { msg.textContent = nb(ACC_ERR.kratke); return; }
+  msg.textContent = nw ? 'Zakládám účet…' : 'Přihlašuji…'; btn.disabled = true;
+  try {
+    const r = await callApi(nw ? 'api/ucet/novy' : 'api/ucet/prihlasit', nw ? { jmeno: jm, heslo: he, stav: syncable(S) } : { jmeno: jm, heslo: he });
+    ACC = { jmeno: r.jmeno, token: r.token, rev: nw ? r.rev : null, base: nw ? r.stav : null, at: nw ? Date.now() : 0 };
+    accSave(); SST = nw ? 'ok' : '';
+    if (!nw) await sync();
+    UMSG = nw ? 'Účet je založený. Na dalším zařízení se přihlas stejnou přezdívkou a heslem.' : 'Přihlášeno. Postup z účtu se spojil s tím, co bylo v tomhle zařízení.';
+    render(); syncStatus();
+  } catch (e) { msg.textContent = nb(accErr(e)); btn.disabled = false; }
+}
+async function accOut() {
+  if (ACC) await sync();
+  const t = ACC && ACC.token;
+  ACC = null; accSave(); SST = '';
+  if (t) fetch(API + 'api/ucet/odhlasit', { method: 'POST', headers: { authorization: 'Bearer ' + t } }).catch(() => {});
+  UMSG = 'Odhlášeno. Postup zůstal i v tomhle zařízení.'; UMODE = 'prihlasit';
+  render(); syncStatus();
+}
+async function accDelete(b) {
+  try { await callApi('api/ucet/smazat', {}); }
+  catch (e) { if (e.stav !== 401) { b.textContent = 'Smazat účet'; const m = document.getElementById('ustat'); if (m) m.textContent = accErr(e); return; } }
+  ACC = null; accSave(); SST = '';
+  UMSG = 'Účet je smazaný i s postupem na serveru. V tomhle zařízení postup zůstal.';
+  render(); syncStatus();
+}
+function accHTML() {
+  if (IN_CLAUDE) return '';
+  if (ACC) return `<section class="sec set" id="ucet"><h2>Účet</h2>
+    <p>Přihlášeno jako <b>${esc(ACC.jmeno)}</b>. ${t2('Postup se ukládá na účet, takže ho uvidíš na telefonu i na počítači, kde se přihlásíš.')}</p>
+    ${UMSG ? `<p class="pace">${t2(UMSG)}</p>` : ''}<p class="mut" id="ustat" aria-live="polite">${t2(ustat())}</p>
+    <div class="row2"><button class="btn" data-act="usync">Uložit teď</button><button class="btn" data-act="uout">Odhlásit</button></div>
+    <p class="mut">${t2('Na serveru je jen přezdívka, otisk hesla a tvůj postup.')}</p><button class="linkbtn" data-act="udel">Smazat účet</button></section>`;
+  const nw = UMODE === 'novy';
+  return `<section class="sec set" id="ucet"><h2>Účet</h2>
+    <p>${t2('S účtem uvidíš svůj postup na telefonu i na počítači a nepřijdeš o něj, když se telefon ztratí.')}</p>
+    <form id="uform" class="uform" data-mode="${nw ? 'novy' : 'prihlasit'}" novalidate>
+      <label for="ujm">Přezdívka</label><input id="ujm" name="username" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="30">
+      <label for="uhe">${nw ? 'Heslo, aspoň 8 znaků' : 'Heslo'}</label><input id="uhe" name="password" type="password" autocomplete="${nw ? 'new-password' : 'current-password'}" maxlength="200">
+      <p class="mut">${t2(nw ? 'E-mail nechceme. Heslo si zapamatuj, obnovit ho nejde. Na účet se uloží postup z tohoto zařízení.' : 'Postup z tohoto zařízení se spojí s postupem na účtu.')}</p>
+      <div class="row2"><button class="btn pri" type="submit">${nw ? 'Založit účet' : 'Přihlásit se'}</button></div>
+      <p id="umsg" class="pace" aria-live="polite">${t2(UMSG)}</p>
+    </form>
+    <button class="linkbtn" data-act="umode" data-v="${nw ? 'prihlasit' : 'novy'}">${nw ? 'Účet už máš? Přihlas se' : 'Nemáš účet? Založ si ho'}</button></section>`;
+}
+syncStatus();
+if (ACC) {
+  sync();
+  setInterval(() => { if (document.visibilityState === 'visible') sync(); }, 60000);
+}
+document.addEventListener('visibilitychange', () => {
+  if (!ACC) return;
+  if (document.visibilityState === 'visible') sync();
+  else if (ACC.base && changes(ACC.base, S).length) sync(true);
+});
+addEventListener('online', () => sync());
 
 // --- opravování: na claude.ai přes Clauda v prohlížeči, jinde přes server aplikace, když ho má zapnuté ---
 let SAMPLE = null, AIM = null, AIKOD = false, DICT = null, listening = false, dictTa = null, dictBtn = null;
@@ -1369,13 +1526,13 @@ function setView() {
   const ai = AIM === 'claude' ? 'Odpovědi opravuje Claude přímo v téhle stránce.'
     : AIM === 'server' ? (AIKOD ? 'Opravování je zamčené kódem, aby ho nemohl používat kdokoli. Kód ti dá ten, kdo aplikaci provozuje.' : 'Opravování odpovědí je zapnuté.')
     : 'Opravování tady zapnuté není. Kartičky hodnotíš podle vzorové odpovědi a ve Zkoušení si odškrtáváš body osnovy.';
-  app.innerHTML = `<section class="sec set"><h2>Termíny</h2><p class="mut">Plán se podle nich přepočítá.</p>
+  app.innerHTML = `${accHTML()}<section class="sec set"><h2>Termíny</h2><p class="mut">Plán se podle nich přepočítá.</p>
       <div class="dates2"><label for="exam">Datum státnic<input type="date" id="exam" value="${esc(S.exam)}"></label><label for="start">Učím se od<input type="date" id="start" value="${esc(S.start)}"></label></div></section>
     <section class="sec set"><h2>Opravování</h2><p>${ai}</p>${AIM === 'server' && AIKOD ? `<label for="kod" class="fbl">Kód pro opravování</label><input id="kod" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(S.kod || '')}">` : ''}</section>
     ${IN_CLAUDE ? '' : `<section class="sec set"><h2>Aplikace na ploše</h2><p>${standalone() ? 'Aplikace běží z plochy a funguje i bez internetu.' : esc(HOW_INSTALL)}</p>${INST && !standalone() ? '<div class="row2"><button class="btn pri" data-act="inst">Přidat na plochu</button></div>' : ''}</section>`}
-    <section class="sec set"><h2>Záloha postupu</h2><p class="mut">${esc(SYNC)} Zálohou ho přeneseš do jiného telefonu nebo počítače.</p>
+    <section class="sec set"><h2>Záloha postupu</h2><p class="mut">${esc(IN_CLAUDE ? SYNC : syncText())} ${ACC ? 'Zálohu si můžeš stáhnout i tak.' : 'Zálohou ho přeneseš i bez účtu.'}</p>
       <div class="row2"><button class="btn" data-act="exp">Stáhnout zálohu</button><label class="btn">Nahrát zálohu<input type="file" accept="application/json,.json" class="vh" id="imp"></label></div><p id="impmsg" class="pace" aria-live="polite"></p></section>
-    <section class="sec set"><h2>Začít znovu</h2><p class="mut">Smaže celý postup v tomhle zařízení: odškrtnuté úkoly, kartičky i výsledky zkoušení.</p><button class="btn" data-act="reset" id="reset">Smazat postup</button></section>`;
+    <section class="sec set"><h2>Začít znovu</h2><p class="mut">${ACC ? 'Smaže celý postup na účtu, tedy na všech zařízeních, kde jsi přihlášený nebo přihlášená: odškrtnuté úkoly, kartičky i výsledky zkoušení.' : 'Smaže celý postup v tomhle zařízení: odškrtnuté úkoly, kartičky i výsledky zkoušení.'}</p><button class="btn" data-act="reset" id="reset">Smazat postup</button></section>`;
 }
 function exportState() {
   const blob = new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' });
@@ -1416,7 +1573,7 @@ function render() {
   else if (v === 'plan') planView();
   else if (v === 'nastaveni') setView();
   else dnesView();
-  syncEl.textContent = ref && ready ? SYNC_OK : SYNC;
+  syncEl.textContent = IN_CLAUDE ? (ref && ready ? SYNC_OK : SYNC) : nb(syncText());
   if (fid) { const el = document.getElementById(fid); if (el && el !== document.activeElement) el.focus({ preventScroll: true }); }
 }
 addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
@@ -1461,6 +1618,18 @@ document.addEventListener('click', e => {
   else if (a === 'exgrade') { exGrade(b.closest('.lcard')); }
   else if (a === 'exfollow') { exFollow(b.closest('.lcard')); }
   else if (a === 'exp') { exportState(); }
+  else if (a === 'umode') {
+    const j = document.getElementById('ujm'), h = document.getElementById('uhe'), jv = j ? j.value : '', hv = h ? h.value : '';
+    UMODE = v; UMSG = ''; render();
+    const j2 = document.getElementById('ujm'), h2 = document.getElementById('uhe');
+    if (j2) { j2.value = jv; h2.value = hv; (jv ? h2 : j2).focus(); }
+  }
+  else if (a === 'usync') { sync(); }
+  else if (a === 'uout') { accOut(); }
+  else if (a === 'udel') {
+    if (armedU && Date.now() - armedU < 6000) { armedU = 0; b.textContent = 'Mažu…'; accDelete(b); }
+    else { armedU = Date.now(); b.textContent = 'Opravdu smazat účet? Klepni znovu'; setTimeout(() => { if (b.isConnected && armedU) b.textContent = 'Smazat účet'; }, 6000); }
+  }
   else if (a === 'pick') { tPick(+v); }
   else if (a === 'tnext') { tNext(); }
   else if (a === 'tretry') { tRetry(); }
@@ -1470,6 +1639,7 @@ document.addEventListener('click', e => {
     else { armed = Date.now(); b.textContent = 'Opravdu smazat? Klepni znovu'; setTimeout(() => { if (b.isConnected) b.textContent = 'Smazat postup'; }, 6000); }
   }
 });
+document.addEventListener('submit', e => { if (e.target.id === 'uform') { e.preventDefault(); accSubmit(e.target); } });
 document.addEventListener('change', e => {
   const t = e.target;
   if ((t.id === 'exam' || t.id === 'start') && okDate(t.value)) { S[t.id] = t.value; save(); render(); }

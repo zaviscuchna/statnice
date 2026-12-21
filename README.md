@@ -10,6 +10,6 @@ Aplikace na učení ke státní závěrečné zkoušce z mikroekonomie a makroek
 - **Otázky:** přepis zápisků, opravy, osnova, nakreslené grafy, vzorce
 - **Zkoušení:** odpověď nahlas na stopky a odškrtání bodů osnovy
 
-Postup se ukládá jen v telefonu nebo prohlížeči, na server se nic neposílá.
+Postup se ukládá v telefonu nebo prohlížeči. Kdo si v Nastavení založí účet (jen přezdívka a heslo, žádný e-mail), má ho i na serveru a vidí ho na každém zařízení, kde se přihlásí. Server (`server.js`, účty v `ucty.js`, SQLite ve složce `data/`) běží na https://statnice.impastory.com, verze z GitHub Pages volá jeho účty.
 
 Zdroj je ve složce `public/`. Statickou verzi pro GitHub Pages ve složce `docs/` postaví `node stavba.mjs`.
