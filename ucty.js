@@ -137,6 +137,7 @@ function okno(klic, max, ms) {
   o.n++; return true;
 }
 const prekroceno = (klic, max, ms) => { const o = okna.get(klic); return !!o && Date.now() - o.od <= ms && o.n >= max; };
+const vrat = (klic, ms) => { const o = okna.get(klic); if (o && Date.now() - o.od <= ms && o.n > 0) o.n--; };
 setInterval(() => { const t = Date.now(); for (const [k, o] of okna) if (t - o.od > 3_600_000) okna.delete(k); }, 600_000).unref();
 const CTVRT = 15 * 60_000, HODINA = 3_600_000, DEN = 86_400_000;
 
@@ -176,10 +177,16 @@ export async function zalozit(a, ip) {
 export async function prihlasit(a, ip) {
   const jmeno = String(a.jmeno || '').normalize('NFC').trim().replace(/\s+/g, ' ').slice(0, 60), heslo = typeof a.heslo === 'string' ? a.heslo.slice(0, 200) : '';
   const klic = klicZ(jmeno);
-  if (prekroceno('spatne:' + ip, 30, CTVRT) || prekroceno('spatne:' + klic, 10, CTVRT)) throw chyba('limit', 429);
+  // Limity špatných hesel: z jedné adresy celkem, na účet z jedné adresy (zámek dopadne jen na tu adresu,
+  // takže cizí člověk nezamkne účet majiteli jinde) a na účet celkem s vyšší hranicí proti hádání z mnoha adres.
+  const limity = [['spatne:' + ip, 30, CTVRT], ['spatne:' + klic + '|' + ip, 10, CTVRT], ['spatne:' + klic, 100, HODINA]];
+  if (limity.some(([k, max, ms]) => prekroceno(k, max, ms))) throw chyba('limit', 429);
+  // Pokus se započítá hned, ještě před výpočtem hesla: souběžné pokusy tak limit nepřeskočí.
+  for (const [k, max, ms] of limity) okno(k, max, ms);
   const u = Q.podleKlice.get(klic);
   const ok = await hesloSedi(heslo, u ? u.heslo : NAPRAZDNO);
-  if (!u || !ok) { okno('spatne:' + ip, 30, CTVRT); okno('spatne:' + klic, 10, CTVRT); throw chyba('spatne', 401); }
+  if (!u || !ok) throw chyba('spatne', 401);
+  for (const [k, , ms] of limity) vrat(k, ms);
   const r = Q.ucet.get(u.id);
   return { token: vydejToken(u.id), jmeno: r.jmeno, rev: r.rev, stav: JSON.parse(r.stav) };
 }
