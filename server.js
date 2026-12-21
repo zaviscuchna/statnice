@@ -22,7 +22,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const TEXT = new Set(['.html', '.js', '.json', '.webmanifest', '.svg']);
 function walk(dir) { return readdirSync(dir).flatMap(f => { const p = join(dir, f); return statSync(p).isDirectory() ? walk(p) : [p]; }); }
 const raw = new Map(walk(ROOT).filter(p => TYPES[extname(p)]).map(p => ['/' + relative(ROOT, p).split(sep).join('/'), readFileSync(p)]));
-const VER = createHash('sha1').update(['/index.html', '/data.js', '/oprava.js', '/testy.js', '/graf.js', '/grafy.js', '/sw.js'].map(k => raw.get(k)).join('')).digest('hex').slice(0, 10);
+const VER = createHash('sha1').update(['/index.html', '/data.js', '/oprava.js', '/testy.js', '/graf.js', '/grafy.js', '/podrobne.js', '/sw.js'].map(k => raw.get(k)).join('')).digest('hex').slice(0, 10);
 const files = new Map();
 for (const [k, buf0] of raw) {
   const ext = extname(k);
@@ -31,7 +31,7 @@ for (const [k, buf0] of raw) {
   const f = { buf, type: TYPES[ext], etag: '"' + createHash('sha1').update(buf).digest('hex').slice(0, 16) + '"' };
   if (TEXT.has(ext)) { f.br = zlib.brotliCompressSync(buf); f.gz = zlib.gzipSync(buf, { level: 9 }); }
   f.cache = k === '/index.html' || k === '/sw.js' ? 'no-cache'
-    : ['/data.js', '/oprava.js', '/testy.js', '/graf.js', '/grafy.js'].includes(k) ? 'public, max-age=31536000, immutable'
+    : ['/data.js', '/oprava.js', '/testy.js', '/graf.js', '/grafy.js', '/podrobne.js'].includes(k) ? 'public, max-age=31536000, immutable'
     : k.startsWith('/foto/') || k.startsWith('/fonts/') ? 'public, max-age=2592000'
     : 'public, max-age=86400';
   files.set(k, f);

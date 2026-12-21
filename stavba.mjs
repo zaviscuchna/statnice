@@ -10,7 +10,7 @@ const ZDROJ = fileURLToPath(new URL('./public/', import.meta.url));
 const CIL = fileURLToPath(new URL('./docs/', import.meta.url));
 const cti = p => fs.readFileSync(path.join(ZDROJ, p), 'utf8');
 
-const VER = createHash('sha1').update(['index.html', 'data.js', 'oprava.js', 'testy.js', 'graf.js', 'grafy.js', 'sw.js'].map(cti).join('')).digest('hex').slice(0, 10);
+const VER = createHash('sha1').update(['index.html', 'data.js', 'oprava.js', 'testy.js', 'graf.js', 'grafy.js', 'podrobne.js', 'sw.js'].map(cti).join('')).digest('hex').slice(0, 10);
 
 fs.rmSync(CIL, { recursive: true, force: true });
 fs.cpSync(ZDROJ, CIL, { recursive: true, filter: s => !s.endsWith('.DS_Store') });

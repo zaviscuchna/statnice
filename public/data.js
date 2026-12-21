@@ -1,4 +1,4 @@
-// Státnice z ekonomie: přepis ručně psaných zápisků (30 listů, fotky 18. 12. 2026)
+// Státnice z ekonomie: přepis ručně psaných zápisků (30 listů, fotky 18. 12. 2026); mikro 1 a opravy 21. 12. podle zpracovaných okruhů (PDF)
 // Pole: id, o (obor), c (číslo), n (název), img (fotky), j (jak začít odpověď),
 // b (bloky [nadpis, [body]]), v (vzorce), g (grafy k nakreslení), p (pozor, opravy),
 // d (doplnit), q (otázky na sebezkoušení [otázka, odpověď]), s (souvisí), tab (tabulka)
@@ -6,9 +6,23 @@
 
 const TOPICS = [
 {
-  id: 'm1', o: 'mikro', c: 1, n: 'Otázka 1 (chybí fotka)', img: [], chybi: true,
-  j: 'Mezi poslanými fotkami mikro 1 není: listy začínají otázkou 2. Nejspíš jde o úvod (ekonomie jako věda, vzácnost, trh, nabídka a poptávka, tržní rovnováha), ale ověř si to v seznamu otázek. Dofoť list a doplním ho sem.',
-  b: [], v: [], g: [], p: [], d: [], q: [], s: []
+  id: 'm1', o: 'mikro', c: 1, n: "Základní pojmy, trh, nabídka a poptávka", img: [],
+  j: "Ekonomie je společenská věda o tom, jak lidé využívají vzácné zdroje k výrobě statků a jak je rozdělují a směňují. Kvůli vzácnosti musí každá společnost řešit, co, jak a pro koho vyrábět; v tržní ekonomice to koordinuje trh přes ceny. Cena vzniká střetem nabídky a poptávky v bodě tržní rovnováhy E, kde se poptávané množství rovná nabízenému.",
+  b: [
+    ["Ekonomie a vzácnost", ["**Ekonomie** = společenská věda o tom, jak lidé využívají vzácné zdroje k výrobě statků a služeb a jak je rozdělují a směňují. **Ekonomika** = skutečné hospodářství.", "**Vzácnost**: zdrojů je méně, než lidé chtějí. Víc jednoho statku = méně jiného (náklady obětované příležitosti).", "Tři otázky: **co** a kolik vyrábět, **jak** vyrábět, **pro koho** vyrábět.", "**Pozitivní** ekonomie popisuje, jaké to je; **normativní** říká, jaké by to mělo být.", "**Racionální** člověk volí nejlepší prostředky k cíli: maximalizuje užitek, minimalizuje náklady."]],
+    ["Hranice produkčních možností", ["**HPM** = všechny kombinace dvou statků, které lze vyrobit při plném využití daných zdrojů a technologie.", "Na křivce = efektivní, uvnitř = neefektivní (nevyužité zdroje), vně = nedosažitelné.", "Pohyb po křivce = náklady obětované příležitosti. Víc zdrojů nebo lepší technologie posunou HPM ven."]],
+    ["Dělba práce a vznik trhu", ["**Dělba práce** = rozčlenění výroby na činnosti, lidé se specializují → vyšší produktivita.", "Přirozená (pohlaví, věk, síla) × společenská (zemědělci a pastevci, řemesla, obchod, služby).", "Specializace → směna → trh. **Trh** = jakýkoli systém koupě a prodeje, fyzický i virtuální.", "Domácnosti a firmy se potkávají na trhu výrobků a služeb a na trhu výrobních faktorů (půda, práce, kapitál).", "**Neviditelná ruka trhu** (A. Smith, 1776): každý sleduje vlastní zisk, a ceny ho přitom vedou k tomu, co chtějí ostatní."]],
+    ["Funkce ceny", ["**Informační**: cena signalizuje, čeho je nedostatek a čeho přebytek.", "**Alokační**: vysoká cena přitahuje výrobní faktory do odvětví, nízká je odvádí jinam.", "**Motivační**: odměňuje toho, kdo pružně reaguje, trestá toho, kdo nereaguje.", "**Diferenciační** (distribuční): změna ceny přinese jedněm zisk, jiným ztrátu."]],
+    ["Nabídka a poptávka", ["**Poptávka D** = kolik kupující chtějí a mohou koupit při různých cenách; křivka klesá.", "**Nabídka S** = kolik prodávající nabízejí při různých cenách; křivka roste (zákon nabídky).", "Změna ceny = pohyb po křivce (mění se poptávané či nabízené množství). Změna jiného faktoru = posun křivky (mění se poptávka či nabídka).", "D posouvají: důchod, ceny substitutů a komplementů, preference, počet kupujících, očekávání.", "S posouvají: ceny vstupů, technologie, ceny výrobních substitutů a komplementů, počet firem, očekávání."]],
+    ["Tržní rovnováha", ["**Rovnovážná cena P_E**: poptávané množství = nabízené množství; bod E = průsečík S a D.", "Cena nad P_E → převis nabídky (přebytek) → cena klesá. Cena pod P_E → převis poptávky (nedostatek) → cena roste.", "D doprava → P i Q rostou. S doleva → P roste, Q klesá. Opačné posuny působí opačně."]],
+    ["Konkurence", ["**Konkurence** = střetávání protikladných zájmů subjektů na trhu.", "Tržní: cenová (nižší náklady → nižší cena) a necenová (kvalita, reklama).", "Mimotržní: lobbing, ale i korupce a průmyslová špionáž. Potenciální: hrozba vstupu nových firem.", "Dokonalá × nedokonalá konkurence (monopolistická konkurence, oligopol, monopol) → m5–m8."]]
+  ],
+  v: ["Rovnováha: Q_D(P_E) = Q_S(P_E)", "Převis nabídky = Q_S − Q_D (při P > P_E), převis poptávky = Q_D − Q_S (při P < P_E)", "Příklad: Q_D = 80 − 2P, Q_S = 2P → 80 − 2P = 2P → P_E = 20, Q_E = 40", "Náklady obětované příležitosti 1 jednotky X = ubrané Y / přidané X (|ΔY| / ΔX)"],
+  g: ["Hranice produkčních možností: body na křivce, uvnitř (neefektivní) a vně (nedosažitelný)", "Schéma: domácnosti a firmy na trhu výrobků a služeb a na trhu výrobních faktorů", "Nabídka S, poptávka D a rovnováha E (P_E, Q_E)", "Převis nabídky nad P_E a převis poptávky pod P_E", "Posun po křivce (A → B) × posun křivky (A → C)", "Posun D nebo S a nová rovnováha E_1, případně obě změny zároveň"],
+  p: ["Neplést posun po křivce s posunem křivky. Změna ceny samotného statku křivku D ani S neposune, mění jen poptávané nebo nabízené množství.", "Substitut působí u poptávky a u nabídky opačně: dražší substitut poptávku po statku zvýší, dražší výrobní substitut nabídku statku sníží.", "Převis nabídky (přebytek) je při ceně NAD rovnováhou, převis poptávky (nedostatek) při ceně POD ní."],
+  d: [],
+  q: [["Čím se liší ekonomie a ekonomika a čím pozitivní a normativní ekonomie?", "Ekonomie je věda, ekonomika je skutečné hospodářství, které ekonomie zkoumá. Pozitivní ekonomie popisuje, jak věci jsou (ověřitelná fakta), normativní hodnotí, jak by měly být."], ["Co ukazuje hranice produkčních možností?", "Všechny kombinace dvou statků, které lze vyrobit s danými zdroji a technologií. Body na ní jsou efektivní, uvnitř neefektivní, vně nedosažitelné; pohyb po ní ukazuje náklady obětované příležitosti."], ["Jak souvisí dělba práce se vznikem trhu?", "Dělba práce vede ke specializaci a vyšší produktivitě. Kdo se specializuje, nevyrobí si všechno sám a musí směňovat; ze směny vzniká trh, který koordinují ceny."], ["Jaké funkce plní tržní cena?", "Informační (signalizuje nedostatek a přebytek), alokační (přesouvá výrobní faktory mezi odvětvími), motivační (odměňuje pružné, trestá nepružné) a diferenciační neboli distribuční (jedněm přináší zisk, jiným ztrátu)."], ["Jaký je rozdíl mezi změnou poptávky a změnou poptávaného množství?", "Změna ceny samotného statku vyvolá pohyb po křivce D, tedy změnu poptávaného množství. Změna jiného faktoru (důchod, ceny substitutů a komplementů, preference) posune celou křivku, tedy změní poptávku."], ["Co se stane, když je cena nad rovnovážnou, a co když je pod ní?", "Nad P_E vznikne převis nabídky (přebytek), firmy nemají odbyt a cenu snižují. Pod P_E vznikne převis poptávky (nedostatek) a cena roste. V obou případech se trh vrací do rovnováhy E."]],
+  s: ["m2", "m3", "m5", "ma5", "ma15"]
 },
 {
   id: 'm2', o: 'mikro', c: 2, n: 'Chování spotřebitele a poptávka', img: ['IMG_4900.jpg'],
@@ -208,7 +222,7 @@ const TOPICS = [
     h: ['Struktura', 'Firem', 'Produkt', 'Bariéry vstupu', 'Vliv na cenu', 'Příklad'],
     r: [
       ['Dokonalá konkurence', 'velmi mnoho', 'homogenní', 'žádné', 'žádný', 'obilí, akcie'],
-      ['Monopolistická konkurence', 'mnoho', 'diferencovaný', 'malé', 'malý', 'kadeřnictví'],
+      ['Monopolistická konkurence', 'mnoho', 'diferencovaný', 'žádné, volný vstup', 'malý', 'kadeřnictví'],
       ['Oligopol', 'několik', 'homogenní i diferencovaný', 'velké', 'značný, závislý na ostatních', 'auta, mobilní operátoři'],
       ['Monopol', 'jedna', 'bez blízkých substitutů', 'velmi vysoké', 'cenový tvůrce', 'železniční síť']
     ]
@@ -275,7 +289,7 @@ const TOPICS = [
     ['Znaky monopolu', [
       '1 firma na celém trhu, bez konkurence, nikdo nemá stejný produkt.',
       'Riziko substitutů: čím vzdálenější substituty, tím menší riziko.',
-      'Diktuje si cenu = **cenový tvůrce**.',
+      'Cenu si určuje sám = **cenový tvůrce**, ale je vázán poptávkou: čím vyšší cena, tím méně prodá.',
       '**Bariéry** vstupu do odvětví, nikdo jiný se nedostane.'
     ]],
     ['Poptávka a příjmy', [
@@ -319,7 +333,7 @@ const TOPICS = [
   b: [
     ['Druhy zisku', [
       '**Zisk = TR − TC.**',
-      '**Normální zisk** = běžná míra zisku v odvětví.',
+      '**Normální zisk** = běžná míra zisku, tedy kolik by vložené prostředky vynesly v nejlepším jiném užití. Ekonomie ho počítá do nákladů (implicitní náklady), proto je při něm ekonomický zisk nulový.',
       '**Ekonomický zisk** = přesahuje běžnou míru normálního zisku.',
       '**Účetní zisk** = TR − explicitní náklady.',
       'Celkové (ekonomické) náklady = explicitní (peněžní výdaje: mzdy, suroviny) + implicitní (nejsou vidět: vlastní prostory, potenciální obětované příležitosti).'
@@ -402,9 +416,9 @@ const TOPICS = [
   b: [
     ['Trh půdy', [
       'Omezené množství dané přírodou, nelze zvýšit.',
-      'Nemá jiné než ekonomické využití → neexistuje transferový výdělek (alternativní výdělek při jiném užití).',
+      'Celková nabídka půdy je pevná → transferový výdělek (alternativní výdělek při jiném užití) je nulový. Pro jedno konkrétní užití (pole × stavební parcela) ho ale půda má.',
       'Nabídka dokonale neelastická → celý výnos z vlastnictví je **renta** (ekonomická renta).',
-      'Cena půdy (pozemková renta) je dána poptávkou = **poptávkově determinovaná**: záleží, jaký je o půdu zájem. Roste-li poptávka, renta roste; klesá-li, klesá. Platí pro krátké i dlouhé období.',
+      '**Renta** (cena za užívání půdy) je dána poptávkou = **poptávkově determinovaná**: záleží, jaký je o půdu zájem. Roste-li poptávka, renta roste; klesá-li, klesá. Platí pro krátké i dlouhé období.',
       'Majitel prodá půdu za cenu, která by mu po uložení vynesla stejný úrok jako renta.'
     ]],
     ['Trh kapitálu', [
@@ -419,7 +433,7 @@ const TOPICS = [
   ],
   v: ['Cena půdy = roční renta / úroková míra', 'Současná hodnota: PV = FV / (1 + i)^n'],
   g: ['Trh půdy: svislá S, posun D mění rentu R', 'Trh kapitálu krátkodobě (svislá S) a dlouhodobě (rostoucí S)'],
-  p: ['U ceny půdy máš otazník. Platí: cena půdy = roční renta / úroková míra. Při rentě 10 000 Kč a úroku 5 % stojí půda 200 000 Kč, protože tolik uložených peněz vynese ročně stejně.'],
+  p: ['Renta a cena půdy jsou dvě různé ceny. Renta se platí za užívání půdy a určuje ji poptávka; cena půdy se platí za její koupi. U ceny půdy máš otazník. Platí: cena půdy = roční renta / úroková míra. Při rentě 10 000 Kč a úroku 5 % stojí půda 200 000 Kč, protože tolik uložených peněz vynese ročně stejně.'],
   d: ['Diskontování a současná hodnota budoucích výnosů (PV), čistá současná hodnota investice (NPV) při rozhodování o investici.', 'Reálná a nominální úroková míra (reálná ≈ nominální − inflace).', 'Diferenciální renta podle úrodnosti a polohy (Ricardo).'],
   q: [
     ['Proč je nabídka půdy dokonale neelastická?', 'Množství půdy je dané přírodou a nedá se zvýšit; za vyšší rentu jí nevznikne víc.'],
@@ -478,7 +492,7 @@ const TOPICS = [
   b: [
     ['Důchod a bohatství', [
       '**Příjmy = důchod** = objem příjmů za období → **toková veličina**.',
-      'Celkový důchod = pracovní příjmy (většina: mzdy, platy) + vlastnické příjmy (renty, úroky) + transferové platby.',
+      'Celkový důchod = pracovní příjmy (většina: mzdy, platy) + vlastnické příjmy (renty, úroky) + transferové platby. Transfery nejsou odměnou za výrobní faktor, jen přerozdělují už vytvořený důchod.',
       '**Bohatství** = **stavová veličina** = čistá hodnota aktiv jednotlivce nebo domácnosti.',
       'Bohatství je většinou rozděleno nerovnoměrně. Průměrná mzda (na listu 46 924 Kč) nic neřekne o tom, kdo kolik drží.'
     ]],
@@ -547,7 +561,7 @@ const TOPICS = [
   ],
   v: ['Efektivnost ve výrobě: MRTS_A = MRTS_B', 'Efektivnost ve směně: MRS_1 = MRS_2', 'Souhrnná efektivnost: MRS = MRT'],
   g: ['Izokvanty firmy A a firmy B', 'Krabicový diagram s body dotyku (kontraktní křivka)'],
-  p: ['U předpokladů máš přeškrtnuté „2 spotřebitelé“. Obvykle se uvádí model 2 × 2 × 2: dva spotřebitelé, dva statky, dva faktory. Ověř si, proč to máš přeškrtnuté.', 'Popis bodů v krabicovém diagramu na listu je zamotaný. Drž se jednoduše: v efektivním bodě se izokvanty dotýkají; mimo něj lze přesunem faktorů vyrobit víc jednoho statku bez ztráty druhého.'],
+  p: ['U předpokladů máš přeškrtnuté „2 spotřebitelé“. Patří tam: model 2 × 2 × 2 počítá se dvěma spotřebiteli, dvěma statky a dvěma faktory. Bez dvou spotřebitelů nejde vysvětlit efektivnost ve směně (MRS_1 = MRS_2) ani podmínku MRS = MRT.', 'Popis bodů v krabicovém diagramu na listu je zamotaný. Drž se jednoduše: v efektivním bodě se izokvanty dotýkají; mimo něj lze přesunem faktorů vyrobit víc jednoho statku bez ztráty druhého.'],
   d: ['Paretova efektivnost (optimum): nikomu nelze přilepšit, aniž by se jinému přihoršilo.', 'Kontraktní křivka = spojnice všech efektivních bodů v krabicovém diagramu.', 'Hranice produkčních možností odvozená z kontraktní křivky.', 'L. Walras jako první formuloval všeobecnou rovnováhu.'],
   q: [
     ['Jaký je rozdíl mezi částečnou a všeobecnou rovnováhou?', 'Částečná sleduje jeden trh při neměnných ostatních, všeobecná všechny trhy najednou včetně vazeb mezi nimi.'],
@@ -617,7 +631,7 @@ const TOPICS = [
     ['Tři metody měření', [
       'A) **produkční** = součet přidaných hodnot: Y = produkce − mezispotřeba (výstup − vstup u všech firem).',
       'B) **výdajová** = kdo nakoupil S+S: Y = C + I + G + NX (domácnosti, firmy, stát, čistý export).',
-      'C) **důchodová** = součet důchodů: mzdy + renty + zisky + úroky + odpisy.'
+      'C) **důchodová** = součet důchodů: mzdy + renty + zisky + úroky + příjmy ze samozaměstnání = národní důchod; k HDP se přičtou nepřímé daně − dotace a odpisy a odečtou čisté důchody ze zahraničí.'
     ]],
     ['Druhy produktu', [
       '**Hrubý** (nezkoumá, co se s S+S děje, vše) × **čistý** (očištěný o amortizaci, tedy o obnovovací investice).',
@@ -633,7 +647,7 @@ const TOPICS = [
   ],
   v: ['Y = C + I + G + NX, NX = Ex − Im', 'HDP = produkce − mezispotřeba (součet přidaných hodnot)', 'ČDP = HDP − odpisy', 'HNP = HDP + důchody ze zahraničí − důchody vyplacené do zahraničí', 'Reálný HDP = nominální HDP / deflátor × 100'],
   g: ['Nominální a reálný HDP v čase (nominální roste rychleji kvůli inflaci)', 'Koloběh důchodu a produktu (domácnosti ↔ firmy)'],
-  p: ['HDP na obyvatele ber jako řád; přesné číslo si před zkouškou vezmi z ČSÚ.'],
+  p: ['HDP na obyvatele ber jako řád; přesné číslo si před zkouškou vezmi z ČSÚ.', 'U důchodové metody máš mzdy + renty + zisky + úroky + odpisy. Součet důchodů za výrobní faktory (i s příjmy ze samozaměstnání) je národní důchod. K HDP se dostaneš, když přičteš nepřímé daně minus dotace a odpisy (amortizaci) a odečteš čisté důchody ze zahraničí.'],
   d: ['Do HDP patří jen finální statky, jinak by se mezispotřeba započetla dvakrát; přidaná hodnota to řeší.', 'HDP × HND v ČR: zisky zahraničních vlastníků odtékají, proto je národní důchod nižší než HDP.', 'Alternativní ukazatele blahobytu: HDI, čistý ekonomický blahobyt.', 'HDP v paritě kupní síly pro srovnání zemí.'],
   q: [
     ['Definuj HDP.', 'Tržní hodnota všech finálních statků a služeb vyrobených na území státu za určité období (rok).'],
@@ -655,7 +669,7 @@ const TOPICS = [
     ]],
     ['Dlouhé období (LRAS)', [
       'AS je svislá a rovná potenciálnímu produktu Y*.',
-      'Plné využití všech výrobních faktorů, víc v ekonomice vyrobit nejde.',
+      'Plné využití všech výrobních faktorů, víc v ekonomice nejde dlouhodobě udržitelně vyrobit (krátce se produkt nad Y* dostat může).',
       'Doprava ji posunou jen nové technologie, vyšší produktivita a víc zdrojů (Y* → Y*₁).'
     ]],
     ['Krátké období (SRAS)', [
@@ -778,7 +792,7 @@ const TOPICS = [
       '**Intenzivní** = kvalitativní (↑ produktivita).'
     ]],
     ['Měření', [
-      '**Tempo růstu** = o kolik procent se změnil Y* oproti loňsku.',
+      '**Tempo růstu** = o kolik procent se změnil skutečný reálný HDP oproti loňsku.',
       '**Koeficient růstu** = jakou úroveň dosáhl Y* oproti loňsku (110 = růst o 10 %).'
     ]],
     ['Faktory růstu', [
@@ -816,7 +830,7 @@ const TOPICS = [
       'Fáze: kontrakce → dno → expanze → vrchol. Na dně je vysoká nezaměstnanost, na vrcholu vysoká inflace.'
     ]],
     ['Kontrakce', [
-      '**Recese** = pokles reálného HDP déle než 2 čtvrtletí po sobě.',
+      '**Recese** = pokles reálného HDP aspoň 2 čtvrtletí po sobě.',
       '**Deprese** = hluboká a dlouhá recese (roky, pokles Y o 10 % a víc).',
       'Způsobí ji **negativní poptávkový šok** (↓P, ↓Y; ↓C, ↓I, ↓G, ↓NX) nebo **negativní nabídkový šok** (↑P, ↓Y; zdražení vstupů).'
     ]],
@@ -1071,7 +1085,7 @@ const TOPICS = [
   b: [
     ['Fiskální politika', [
       'Ovlivňování ekonomiky skrze veřejné rozpočty a veřejný dluh.',
-      'Cíl ⇒ stabilní ekonomický růst, ↓ nezaměstnanost, ↓ inflace, stabilní cenová hladina.'
+      'Cíl ⇒ stabilní ekonomický růst, ↓ nezaměstnanost, ↓ inflace, stabilní cenová hladina, vnější rovnováha.'
     ]],
     ['Veřejné rozpočty', [
       'a) nadnárodní (EU); b) federální (u nás do roku 1992, ČSFR); c) státní (tvoří nejvíc peněz); d) místní (kraje, obce); další (zdravotní pojišťovny…).',
@@ -1259,9 +1273,9 @@ const VOLNO = ['12-24', '12-25', '12-26', '12-31', '01-01'];
 const FAZE = [
   {
     n: 'Fáze 1: naučit se',
-    p: 'Každý den dvě nové otázky. Přečti si přepis, oprav si v sešitě části Pozor, nakresli grafy, udělej test ABCD a nakonec projdi kartičky. Počítej asi se dvěma hodinami denně.',
+    p: 'Každý den dvě nové otázky, první den tři. Přečti si přepis, oprav si v sešitě části Pozor, nakresli grafy, udělej test ABCD a nakonec projdi kartičky. Počítej asi se dvěma hodinami denně.',
     units: [
-      { t: 'Spotřebitel a výroba', ids: ['m2', 'm4'], u: 'Nakresli indiferenční mapu s linií rozpočtu a graf TP / AP / MP.' },
+      { t: 'Trh, spotřebitel a výroba', ids: ['m1', 'm2', 'm4'], u: 'Nakresli nabídku a poptávku s rovnováhou, indiferenční mapu s linií rozpočtu a graf TP / AP / MP.' },
       { t: 'Firma, náklady a zisk', ids: ['m3', 'm9'], u: 'Doplň si do listu AC a AVC, bod zvratu a bod uzavření.' },
       { t: 'Dokonalá a monopolistická konkurence', ids: ['m5', 'm6'], u: 'Projdi si srovnávací tabulku čtyř tržních struktur u Mikro 6.' },
       { t: 'Oligopol a monopol', ids: ['m7', 'm8'], u: 'Nakresli zalomenou poptávku a graf monopolu s obdélníkem zisku.' },
@@ -1292,7 +1306,7 @@ const FAZE = [
       { ids: ['m10', 'm11'] }, { ids: ['ma9', 'ma10'] },
       { ids: ['m12', 'm13'] }, { ids: ['ma11', 'ma12'] },
       { ids: ['m14', 'm15'] }, { ids: ['ma13', 'ma14'] },
-      { ids: ['ma15'] }
+      { ids: ['ma15', 'm1'] }
     ]
   },
   {

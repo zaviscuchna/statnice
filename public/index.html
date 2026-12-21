@@ -189,6 +189,10 @@ details{border-top:1px solid var(--line)}
 details:last-of-type{border-bottom:1px solid var(--line)}
 summary{cursor:pointer;min-height:44px;padding:11px 4px;font-weight:600;list-style-position:outside;margin-left:18px}
 details p{padding:0 4px 14px 18px;margin:0;max-width:66ch}
+.wtools{margin:4px 0 10px}
+.wd details ul{margin:0 0 14px;padding-left:22px}
+.wd details li{margin-bottom:6px;max-width:66ch}
+.wd summary{margin-left:18px}
 .zkai > div > p{padding-left:4px}
 .zkai .fb p,.zkai .fb li{padding:0;margin:0 0 6px}.zkai .fb .fbl{margin:10px 0 2px}.zkai .fb p.grade{margin-bottom:10px}
 .foto{overflow-x:auto}
@@ -387,6 +391,7 @@ body.fm{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:h
 <script src="testy.js?v=__VER__"></script>
 <script src="graf.js?v=__VER__"></script>
 <script src="grafy.js?v=__VER__"></script>
+<script src="podrobne.js?v=__VER__"></script>
 <script>
 {
 const KEY = 'statnice-ekonomie-v1';
@@ -414,11 +419,13 @@ const pl = (n, a, b, c) => n === 1 ? a : (n >= 2 && n <= 4 ? b : c);
 // --- text ---
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NB = /(?<=^|[\s(„])([kvszaiouKVSZAIOU])\s+/g;
-const nb = s => s.replace(NB, '$1\u00a0').replace(/ ([=<>≥≤→]) /g, '\u00a0$1 ');
+// operátor se drží krátkého členu za sebou (L* = L + U se nerozdělí na „+ U“ na dalším řádku), číslo s procenty
+const nb = s => s.replace(NB, '$1\u00a0').replace(/ ([=<>≥≤→]) /g, '\u00a0$1 ').replace(/[ \u00a0]([+−×/=<>]) (?=\S{1,3}(?:[\s.,;:)]|$))/g, '\u00a0$1\u00a0').replace(/(\d) %/g, '$1\u00a0%');
 const tx = s => nb(esc(s)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/_([A-Za-z0-9*€]+(?:−1)?)/g, '<sub>$1</sub>');
 const t2 = s => nb(esc(s));
 const nz = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const IDX = Object.fromEntries(TOPICS.map(t => [t.id, nz(JSON.stringify(t))]));
+const PD = (typeof PODROBNE !== 'undefined' && PODROBNE) || {};
+const IDX = Object.fromEntries(TOPICS.map(t => [t.id, nz(JSON.stringify(t) + JSON.stringify(PD[t.id] || ''))]));
 const ul = (a, cls) => `<ul${cls ? ` class="${cls}"` : ''}>${a.map(x => `<li>${tx(x)}</li>`).join('')}</ul>`;
 const ol = a => `<ol>${a.map(x => `<li>${tx(x)}</li>`).join('')}</ol>`;
 let uidN = 0;
@@ -631,16 +638,16 @@ function unitSteps(u) {
   if (u.f === 0 && u.ids.length) {
     for (const id of u.ids) {
       const t = T[id];
-      out.push({ key: 'r:' + id, text: `Přečti si ${label(t)}: ${t.n}`, sub: 'Asi 20 minut. Části Pozor si oprav v sešitě.', href: '#' + id, btn: S.rd[id] ? 'Otevřít' : 'Číst', done: !!S.rd[id] });
+      out.push({ key: 'r:' + id, text: `Přečti si ${label(t)}: ${t.n}`, sub: t.img.length ? 'Asi 20 minut. Části Pozor si oprav v sešitě.' : 'Asi 20 minut. Ruční list k ní nemáš, osnovu si přepiš do sešitu.', href: '#' + id, btn: S.rd[id] ? 'Otevřít' : 'Číst', done: !!S.rd[id] });
     }
     if (u.u) out.push({ key: 'u', text: u.u, sub: 'Na papír. Pak si to tady odškrtni.', check: true, flag: true, done: !!us.u });
-    const tq = tqOf(u.ids);
+    const tq = tqOf(u.ids), kot = u.ids.length > 2 ? 'ke všem třem otázkám' : u.ids.length > 1 ? 'k oběma otázkám' : 'k otázce', ntq = Math.min(tq.length, TMAX);
     if (tq.length) {
       const res = u.ids.filter(id => S.ts[id]).map(id => `${label(T[id])} ${S.ts[id][0]} %`);
-      out.push({ key: 't', text: `Test ABCD k ${u.ids.length > 1 ? 'oběma otázkám' : 'otázce'}`, sub: us.t && res.length ? `Výsledek: ${res.join(', ')}.` : `${tq.length} otázek, asi ${Math.max(3, Math.round(tq.length * 0.4))} minut. U každé hned uvidíš vysvětlení.`, href: '#test/' + u.ids.join('+'), btn: us.t ? 'Znovu' : 'Začít', flag: true, done: !!us.t });
+      out.push({ key: 't', text: `Test ABCD ${kot}`, sub: us.t && res.length ? `Výsledek: ${res.join(', ')}.` : `${ntq} otázek, asi ${Math.max(3, Math.round(ntq * 0.4))} minut. U každé hned uvidíš vysvětlení.`, href: '#test/' + u.ids.join('+'), btn: us.t ? 'Znovu' : 'Začít', flag: true, done: !!us.t });
     }
     const cs = CARDS.filter(c => u.ids.includes(c.t.id)), seen = cs.filter(c => S.k[c.id]).length;
-    out.push({ key: 'k', text: `Kartičky k ${u.ids.length > 1 ? 'oběma otázkám' : 'otázce'}`, sub: seen ? `Projito ${seen} z ${cs.length}.` : `${cs.length} karet. Odpověď si vždycky zkus nejdřív vybavit.`, href: '#karticky/' + u.ids.join('+'), btn: seen ? 'Pokračovat' : 'Začít', done: seen >= cs.length });
+    out.push({ key: 'k', text: `Kartičky ${kot}`, sub: seen ? `Projito ${seen} z ${cs.length}.` : `${cs.length} karet. Odpověď si vždycky zkus nejdřív vybavit.`, href: '#karticky/' + u.ids.join('+'), btn: seen ? 'Pokračovat' : 'Začít', done: seen >= cs.length });
   } else if (u.f === 0) {
     out.push({ key: 'u', text: u.u, sub: 'Co nejde, si dohledej v otázce a nakresli znovu.', check: true, flag: true, done: !!us.u });
     if (TQ.some(q => q.t.o === u.o)) out.push({ key: 't', text: `Test ABCD z celého ${u.o === 'mikro' ? 'mikra' : 'makra'}`, sub: '20 otázek, nejdřív ty, které ti nešly.', href: '#test/' + u.o, btn: 'Začít', flag: true, done: !!us.t });
@@ -940,7 +947,13 @@ function testSession(arg) {
   if (arg === 'mikro' || arg === 'makro') return { title: 'Test: celé ' + (arg === 'mikro' ? 'mikro' : 'makro'), list: prio(TQ.filter(q => q.t.o === arg)).slice(0, TMAX) };
   const ids = [...new Set(arg.split('+'))].filter(id => T[id] && (TS[id] || []).length);
   if (!ids.length) return null;
-  return { title: 'Test: ' + ids.map(id => label(T[id])).join(' a '), list: shuffle(tqOf(ids)), topics: ids };
+  let list = tqOf(ids);
+  if (list.length > TMAX) {
+    const per = ids.map(id => prio(tqOf([id]))), out = [];
+    for (let k = 0; out.length < TMAX; k++) for (const a of per) if (a[k] && out.length < TMAX) out.push(a[k]);
+    list = out;
+  }
+  return { title: 'Test: ' + ids.map(id => label(T[id])).join(' a '), list: shuffle(list), topics: ids };
 }
 let TT = null;
 function fromPlan(arg) { const n = nextUnit(); return !!n && unitSteps(n).some(x => x.href === '#test/' + arg); }
@@ -1071,6 +1084,8 @@ function todayHTML() {
   const rep = due ? [{ key: 'rep', text: 'Nejdřív opakování z minulých dnů', sub: `${due} ${pl(due, 'karta', 'karty', 'karet')}, asi ${Math.max(1, Math.round(due * 10 / 60))} min.`, href: '#karticky/opakovani', btn: 'Opakovat', done: false }] : [];
   // chyby z dřívějších dnů; dnešní si projdeš hned na konci testu
   const tdn = dayN(td), wq = wrongQ().filter(q => S.tq[q.id][1] < tdn).length;
+  // otázka doplněná do dne, který už je hotový (mikro 1 přibyla 21. 12.)
+  for (const u of plan().U) if (u.f === 0 && S.done[u.id]) for (const id of u.ids) if (!S.rd[id]) rep.push({ key: 'new:' + id, text: `Nově doplněná otázka: ${label(T[id])}`, sub: `${T[id].n}. Přečti si ji a udělej k ní test, asi 30 minut.`, href: '#' + id, btn: 'Číst', done: false });
   if (wq >= 5) rep.push({ key: 'rept', text: 'Zopakuj chyby z testů', sub: `${wq} ${pl(wq, 'otázka', 'otázky', 'otázek')} z minulých dnů, které ti nešly.`, href: '#test/chyby', btn: 'Opakovat', done: false });
   if (td < S.start) return `<p class="meta">Plán ještě nezačal</p><h2>Začínáš ${fmtD(S.start)}</h2><p>Do té doby tu nic nečeká.</p><div class="row2"><button class="btn pri" data-act="startnow">Začít už dnes</button></div>`;
   if (!n) return `<p class="meta">Plán splněný</p><h2>Všechny úkoly jsou hotové</h2><p>Do zkoušky už jen kartičky a zkoušení nanečisto.</p>${rep.length ? stepsHTML(rep, '') : ''}<div class="row2"><a class="btn pri" href="#zkouseni/los">Losovat otázky</a><a class="btn" href="#karticky">Kartičky</a></div>`;
@@ -1196,7 +1211,7 @@ function detailView(t) {
   const s = st(t.id), i = ORDER.indexOf(t.id), z = S.zn[t.id], ck = S.ck[t.id];
   const last = [S.ts[t.id] ? `test ${S.ts[t.id][0]} %` : '', ck ? `nahlas naposledy ${ck[0]} % (${fmt(ck[1])})` : '', z ? `u komise ${esc(z[0])} (${fmt(z[1])})` : ''].filter(Boolean).join(' · ');
   const gs = grafs(t), ng = gs.length || t.g.length, nq = (TS[t.id] || []).length;
-  const facts = t.chybi ? '' : [t.b.length ? t.b.length + ' ' + pl(t.b.length, 'část', 'části', 'částí') + ' osnovy' : '', ng ? ng + ' ' + pl(ng, 'graf', 'grafy', 'grafů') : '', t.v.length ? t.v.length + ' ' + pl(t.v.length, 'vzorec', 'vzorce', 'vzorců') : '', t.p.length ? t.p.length + ' ' + pl(t.p.length, 'oprava', 'opravy', 'oprav') : '', nq ? nq + ' testových otázek' : ''].filter(Boolean).join(' · ');
+  const facts = t.chybi ? '' : [t.b.length ? t.b.length + ' ' + pl(t.b.length, 'část', 'části', 'částí') + ' osnovy' : '', ng ? ng + ' ' + pl(ng, 'graf', 'grafy', 'grafů') : '', t.v.length ? t.v.length + ' ' + pl(t.v.length, 'vzorec', 'vzorce', 'vzorců') : '', t.p.length ? t.p.length + ' ' + (t.img.length ? pl(t.p.length, 'oprava', 'opravy', 'oprav') : pl(t.p.length, 'past', 'pasti', 'pastí')) : '', nq ? nq + ' testových otázek' : ''].filter(Boolean).join(' · ');
   hero.innerHTML = `<div class="wrap dh">
     <p class="crumb"><a href="#otazky">Otázky</a> · ${OBOR[t.o]}, otázka ${t.c}${last ? ' · ' + last : ''}</p>
     <h1>${tx(t.n)}</h1>${facts ? `<p class="facts">${facts}</p>` : ''}
@@ -1205,7 +1220,7 @@ function detailView(t) {
   const prev = ORDER[i - 1], next = ORDER[i + 1];
   const pn = `<nav class="pn" aria-label="Další otázky">${prev ? `<a class="btn" href="#${prev}">← ${label(T[prev])}</a>` : '<span></span>'}${next ? `<a class="btn" href="#${next}">${label(T[next])} →</a>` : ''}</nav>`;
   if (t.chybi) { app.innerHTML = `<div class="det"><div class="box miss"><h3>List chybí</h3><p>${tx(t.j)}</p></div></div>${pn}`; return; }
-  const jump = [['d-osnova', 'Osnova', t.b.length], ['d-grafy', 'Grafy', ng], ['d-vzorce', 'Vzorce', t.v.length], ['d-opravy', 'Opravy', t.p.length], ['d-zkus', 'Zkus si', t.q.length], ['d-list', 'Původní list', t.img.length]].filter(x => x[2]);
+  const jump = [['d-osnova', 'Osnova', t.b.length], ['d-grafy', 'Grafy', ng], ['d-vzorce', 'Vzorce', t.v.length], ['d-opravy', t.img.length ? 'Opravy' : 'Pozor', t.p.length], ['d-podrobne', 'Podrobně', (PD[t.id] || []).length], ['d-zkus', 'Zkus si', t.q.length], ['d-list', 'Původní list', t.img.length]].filter(x => x[2]);
   const tab = t.tab ? `<div class="scroll"><table class="stack"><thead><tr>${t.tab.h.map(x => `<th>${tx(x)}</th>`).join('')}</tr></thead><tbody>${t.tab.r.map(r => `<tr>${r.map(x => `<td>${tx(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
   const graphs = gs.length
     ? `<div class="gfigs">${gs.map(g => `<figure class="gfig"><figcaption>${tx(g.title)}</figcaption>${GRAF.svg(g)}${Array.isArray(g.pod) && g.pod.length ? ul(g.pod, 'gpod') : ''}</figure>`).join('')}</div>`
@@ -1216,14 +1231,16 @@ function detailView(t) {
   app.innerHTML = `<div class="det">
     ${jump.length > 2 ? `<div class="jump">${jump.map(([id, l]) => `<button class="chip" data-act="jump" data-v="${id}">${l}</button>`).join('')}</div>` : ''}
     <div class="core"><p class="meta">Jádro odpovědi, začni tímhle</p><p class="lead">${tx(t.j)}</p></div>
-    ${t.p.length ? `<div class="box poz" id="d-opravy"><h3>Pozor, v zápiscích oprav</h3>${ul(t.p)}</div>` : ''}
+    ${t.p.length ? `<div class="box poz" id="d-opravy"><h3>${t.img.length ? 'Pozor, v zápiscích oprav' : 'Pozor, na tomhle se chybuje'}</h3>${ul(t.p)}</div>` : ''}
     ${t.b.length ? `<h2 id="d-osnova">Osnova odpovědi</h2>${t.b.map(([h, a], k) => `<div class="blk"><h3><span class="bn" aria-hidden="true">${k + 1}</span><span>${tx(h)}</span></h3>${ul(a)}</div>`).join('')}` : ''}
     ${tab}
     ${ng ? `<h2 id="d-grafy">Grafy k nakreslení</h2><p class="mut">U zkoušky je kresli hned na začátku a popiš osy. Pod každým grafem je, co k němu říct.</p>${graphs}` : ''}
     ${t.v.length ? `<h2 id="d-vzorce">Vzorce</h2><div class="box vz">${ul(t.v)}</div>` : ''}
     ${t.d.length ? `<h2>Navíc k zápiskům</h2><div class="box">${ul(t.d)}</div>` : ''}
+    ${(PD[t.id] || []).length ? `<h2 id="d-podrobne">Podrobný výklad</h2><p class="mut">Celá látka ze zpracovaných okruhů. Osnova je kostra odpovědi, tady je, co říct, když se komise doptá.</p><div class="wtools"><button class="btn ghost" data-act="wall">Rozbalit vše</button></div><div class="wd">${PD[t.id].map(([h, a]) => `<details><summary>${tx(h)}</summary>${ul(a)}</details>`).join('')}</div>` : ''}
     ${t.q.length ? `<h2 id="d-zkus">Zkus si odpovědět</h2><p class="mut">Nejdřív odpověz nahlas, pak si rozbal správnou odpověď.</p>${t.q.map(([q, a]) => `<details><summary>${tx(q)}</summary><p>${tx(a)}</p></details>`).join('')}` : ''}
     ${t.s.length ? `<h2>Souvisí s</h2><div class="chips">${t.s.map(id => `<a class="chip s${st(id)}" href="#${id}">${label(T[id])}: ${esc(T[id].n)}</a>`).join('')}</div>` : ''}
+    ${t.img.length ? '' : `<p class="mut nolist">K této otázce nemáš ruční list. Obsah je sestavený ze zpracovaných okruhů.</p>`}
     ${t.img.length ? `<h2 id="d-list">Původní list</h2><p class="mut">Klepnutím fotku zvětšíš.</p><div class="foto" data-act="zoom">${t.img.map(f => `<img src="foto/${f}" alt="Ručně psaný list: ${esc(label(t))}" loading="lazy">`).join('')}</div>` : ''}
     ${read}
   </div>
@@ -1432,6 +1449,7 @@ document.addEventListener('click', e => {
   else if (a === 'again') { render(); }
   else if (a === 'zoom') { b.classList.toggle('zoom'); }
   else if (a === 'jump') { const el = document.getElementById(v); if (el) el.scrollIntoView({ block: 'start' }); }
+  else if (a === 'wall') { const ds = [...document.querySelectorAll('.wd details')], op = ds.some(d => !d.open); ds.forEach(d => { d.open = op; }); b.textContent = op ? 'Sbalit vše' : 'Rozbalit vše'; }
   else if (a === 'rev') { reveal(fc); const k = fc.querySelector('[data-act=rate][data-v="1"]'); if (k) k.focus({ preventScroll: true }); }
   else if (a === 'ans') { showAns(fc); }
   else if (a === 'grade') { gradeCard(fc); }
