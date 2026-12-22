@@ -26,7 +26,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const TEXT = new Set(['.html', '.js', '.json', '.webmanifest', '.svg']);
 function walk(dir) { return readdirSync(dir).flatMap(f => { const p = join(dir, f); return statSync(p).isDirectory() ? walk(p) : [p]; }); }
 const raw = new Map(walk(ROOT).filter(p => TYPES[extname(p)]).map(p => ['/' + relative(ROOT, p).split(sep).join('/'), readFileSync(p)]));
-const VER = createHash('sha1').update(['/index.html', '/data.js', '/oprava.js', '/testy.js', '/graf.js', '/grafy.js', '/podrobne.js', '/sw.js'].map(k => raw.get(k)).join('')).digest('hex').slice(0, 10);
+const VER = createHash('sha1').update(['/index.html', '/data.js', '/oprava.js', '/testy.js', '/graf.js', '/grafy.js', '/podrobne.js', '/vysvetli.js', '/sw.js'].map(k => raw.get(k)).join('')).digest('hex').slice(0, 10);
 const files = new Map();
 for (const [k, buf0] of raw) {
   const ext = extname(k);

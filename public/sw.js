@@ -1,6 +1,6 @@
 // Offline: stránka se bere ze sítě (do 3 s), jinak z paměti telefonu. Ostatní soubory z paměti.
 const V = '__VER__', CACHE = 'statnice-' + V, FOTO = 'statnice-foto';
-const CORE = ['./', 'data.js?v=' + V, 'oprava.js?v=' + V, 'testy.js?v=' + V, 'graf.js?v=' + V, 'grafy.js?v=' + V, 'podrobne.js?v=' + V, 'manifest.webmanifest', 'fonts/inter.woff2', 'ikona-192.png', 'ikona-180.png'];
+const CORE = ['./', 'data.js?v=' + V, 'oprava.js?v=' + V, 'testy.js?v=' + V, 'graf.js?v=' + V, 'grafy.js?v=' + V, 'podrobne.js?v=' + V, 'vysvetli.js?v=' + V, 'manifest.webmanifest', 'fonts/inter.woff2', 'ikona-192.png', 'ikona-180.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });

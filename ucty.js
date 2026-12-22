@@ -86,7 +86,8 @@ function hesloZ(v) {
 }
 
 // --- postup: jen známé části, rozumné velikosti ---
-const MAPY = new Set(['st', 'done', 'k', 'zn', 'rd', 'ck', 'us', 'tq', 'ts']);
+// cas = čas učení po dnech (den|zařízení), cq = čas u otázek (otázka|zařízení)
+const MAPY = new Set(['st', 'done', 'k', 'zn', 'rd', 'ck', 'us', 'tq', 'ts', 'cas', 'cq']);
 const SKALARY = { exam: v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v), start: v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v), sf: v => typeof v === 'string' && v.length <= 12, intro: v => typeof v === 'boolean', hint: v => typeof v === 'boolean', sw: v => typeof v === 'boolean' };
 const ZAKAZANE = new Set(['__proto__', 'constructor', 'prototype']);
 const MAX_STAV = 1_000_000, MAX_POLOZEK = 3000, MAX_HODNOTA = 2000;

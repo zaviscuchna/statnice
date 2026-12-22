@@ -869,7 +869,7 @@ const TOPICS = [
       '**Deflace** = pokles cenové hladiny (pod 0 %).'
     ]],
     ['Výpočet', [
-      '**Index** π = P_t / P_t−1 × 100 %: na kolik se ceny změnily (200 % = dvojnásobné ceny, hodnota peněz na polovinu).',
+      '**Index** I = P_t / P_t−1 × 100 %: na kolik se ceny změnily (200 % = dvojnásobné ceny, hodnota peněz na polovinu).',
       '**Míra inflace** π = (P_t − P_t−1) / P_t−1 × 100 %: o kolik se změnily oproti loňsku. Kladná = inflace, záporná = deflace.',
       '**CPI** = index spotřebitelských cen (průměrné ceny S+S). **PPI** = index cen výrobců (průměrné ceny surovin).',
       '**Deflátor HDP** = nominální HDP / reálný HDP × 100; nezahrnuje dovoz.'
@@ -890,7 +890,7 @@ const TOPICS = [
   ],
   v: ['Index = P_t / P_t−1 × 100', 'Míra inflace π = (P_t − P_t−1) / P_t−1 × 100 %', 'Deflátor HDP = nominální HDP / reálný HDP × 100', 'Reálná úroková sazba ≈ nominální − inflace'],
   g: ['Nabídková inflace: SRAS doleva', 'Poptávková inflace: AD doprava'],
-  p: ['Inflační cíl ČNB je 2 % s tolerančním pásmem ± 1 procentní bod (tedy 1–3 %), ne „2–3 %“.', 'Inflace je všeobecný a trvalejší růst cenové hladiny, ne zdražení jednoho zboží.'],
+  p: ['Inflační cíl ČNB je 2 % s tolerančním pásmem ± 1 procentní bod (tedy 1–3 %), ne „2–3 %“.', 'Cenový index se značí I, ne π. Písmeno π patří míře inflace.', 'Inflace je všeobecný a trvalejší růst cenové hladiny, ne zdražení jednoho zboží.'],
   d: ['Kdo na inflaci tratí a kdo vydělá: tratí věřitelé, střadatelé a lidé s pevnými příjmy; vydělávají dlužníci.', 'Kvantitativní rovnice peněz M · V = P · Y (navazuje na Huma, makro 15).', 'Spotřební koš a jeho slabiny (změna kvality, nahrazování dražšího zboží levnějším).', 'Aktuální míru inflace v ČR si zjisti u ČSÚ před zkouškou.'],
   q: [
     ['Definuj inflaci a deflaci.', 'Inflace = růst všeobecné cenové hladiny (pokles kupní síly peněz). Deflace = pokles cenové hladiny.'],
@@ -1093,7 +1093,7 @@ const TOPICS = [
     ]],
     ['Státní rozpočet', [
       'Hlavní nástroj vlády = plán hospodaření, kolik stát vybere a utratí.',
-      '**Příjmy**: daně přímé (z příjmu, dědictví) a nepřímé (DPH, spotřební; platí se přes obchod státu); cla (hranice, protekcionismus); sociální pojištění (důchodové, nemocenské); dotace od EU; dluhopisy (vydané státem); úvěry.',
+      '**Příjmy**: daně přímé (z příjmu, dědictví) a nepřímé (DPH, spotřební; platí se přes obchod státu); cla (hranice, protekcionismus); sociální pojištění (důchodové, nemocenské); dotace od EU. Dluhopisy (vydané státem) a úvěry nejsou příjmy, stát jimi kryje schodek (financování).',
       '**Výdaje**: transfery = platba bez výkonu práce (starobní a invalidní důchody, sociální dávky, mateřská, rodičovská, přídavky na děti); dotace firmám; investice do školství, zdravotnictví, armády, policie; úroky ze státního dluhu; vládní nákupy G (stavba nemocnice, silnice, platy, nákup policejních aut, vojenská technika).'
     ]],
     ['Saldo a dluh', [
@@ -1108,7 +1108,7 @@ const TOPICS = [
   ],
   v: ['Saldo = příjmy − výdaje', 'Cyklické saldo = skutečné − strukturální'],
   g: ['Fiskální expanze: AD doprava (Y roste)'],
-  p: ['Skutečné saldo máš na listu jako „P + V“. Saldo je rozdíl: příjmy − výdaje.', 'Na listu chybí důchodová politika, přestože je v názvu otázky (viz Doplň).'],
+  p: ['Skutečné saldo máš na listu jako „P + V“. Saldo je rozdíl: příjmy − výdaje.', 'Dluhopisy a úvěry máš mezi příjmy. Příjmy to nejsou: stát si jimi půjčuje na krytí schodku. Kdo je do příjmů započte, vyjde mu saldo skoro nulové.', 'Na listu chybí důchodová politika, přestože je v názvu otázky (viz Doplň).'],
   d: ['**Důchodová politika**: ovlivňování výše a rozdělení důchodů – minimální mzda, mzdy ve veřejném sektoru, valorizace důchodů, daně a transfery jako přerozdělování (navazuje na mikro 13).', 'Automatické stabilizátory (progresivní daně, podpora v nezaměstnanosti) × diskreční opatření (rozhodnutí vlády).', 'Maastrichtská kritéria: schodek nejvýš 3 % HDP, dluh nejvýš 60 % HDP; český zákon o rozpočtové odpovědnosti (dluhová brzda 55 % HDP).', 'Vytěsňovací efekt a časová zpoždění fiskální politiky.'],
   q: [
     ['Co je fiskální politika a jaký je její hlavní nástroj?', 'Působení na ekonomiku přes příjmy a výdaje veřejných rozpočtů; hlavní nástroj je státní rozpočet.'],
@@ -1215,7 +1215,7 @@ const TOPICS = [
     ['Scholastika (13.–14. st.)', [
       'Snažila se spojit víru (křesťanství) s Aristotelovým učením (teologie + filozofie).',
       'Půjčování peněz na úrok je špatné, odmítavý postoj k obchodu.',
-      '**Tomáš Akvinský**: přebírá Aristotela, dává ho dohromady s Bohem; úrok obhajuje jako cenu za čas věřitele.',
+      '**Tomáš Akvinský**: přebírá Aristotela, dává ho dohromady s Bohem; úrok (lichvu) odsuzuje, připouští jen náhradu škody, kterou věřitel půjčkou utrpí.',
       '**Spravedlivá cena**: do jaké výše je směna přijatelná, aby se nikdo neobohacoval na úkor druhého.'
     ]],
     ['Merkantilismus (16.–18. st.)', [
@@ -1251,7 +1251,7 @@ const TOPICS = [
   ],
   v: ['Kvantitativní teorie peněz: M · V = P · Y', 'Okun: −2 % HDP ≈ +1 p. b. nezaměstnanosti'],
   g: ['Phillipsova křivka (krátkodobá klesající, dlouhodobá svislá)'],
-  p: ['U kurzu máš „↑Ex ↓Im = oslabování měny“. Příčina je obráceně: oslabení koruny vede k ↑Ex a ↓Im. Samotný vyšší export by korunu naopak posílil (cizinci potřebují koruny).', 'Řádek „když ↑π, pak ↓HDP“ se tluče s Phillipsovou křivkou o kus níž. Při poptávkové inflaci roste π i HDP a nezaměstnanost klesá; ↑π s ↓HDP platí jen u nabídkového šoku (stagflace).', 'Locke žil v 17. století (1632–1704), Hume v 18. (1711–1776); na listu máš u Locka 16.–18. st.'],
+  p: ['Tomáš Akvinský úrok neobhajoval. Odsuzoval ho jako lichvu a připouštěl jen náhradu škody, kterou věřitel půjčkou utrpí.', 'U kurzu máš „↑Ex ↓Im = oslabování měny“. Příčina je obráceně: oslabení koruny vede k ↑Ex a ↓Im. Samotný vyšší export by korunu naopak posílil (cizinci potřebují koruny).', 'Řádek „když ↑π, pak ↓HDP“ se tluče s Phillipsovou křivkou o kus níž. Při poptávkové inflaci roste π i HDP a nezaměstnanost klesá; ↑π s ↓HDP platí jen u nabídkového šoku (stagflace).', 'Locke žil v 17. století (1632–1704), Hume v 18. (1711–1776); na listu máš u Locka 16.–18. st.'],
   d: ['**Fyziokraté** (F. Quesnay, Ekonomická tabulka): bohatství vzniká jen v zemědělství, „laissez faire“; patří mezi merkantilismus a klasiky.', '**Marginalisté a neoklasici** (Jevons, Menger, Walras, Marshall): mezní užitek, rovnováha nabídky a poptávky. Neoklasiku máš v nadpisu, ale ne v obsahu.', '**J. M. Keynes** (Obecná teorie, 1936): aktivní stát a řízení agregátní poptávky.', '**Monetarismus** (M. Friedman): důraz na množství peněz, pravidla místo zásahů.', '**Rakouská škola** (Mises, Hayek) a neoliberalismus.', 'J. B. Say (Sayův zákon: nabídka si vytváří poptávku), T. R. Malthus (populace).'],
   q: [
     ['Co hlásal merkantilismus?', 'Bohatství = drahé kovy; vyvážet víc než dovážet, státní podpora exportu, omezování dovozu hotových výrobků.'],
